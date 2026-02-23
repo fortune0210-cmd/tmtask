@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>コーヒーノート</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      background: #f5f0eb;
+      color: #2c1810;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #3b1f0a;
+      color: #f5f0eb;
+      padding: 1.2rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    header .icon { font-size: 1.8rem; }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    /* ---- Form ---- */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 2px 12px rgba(59,31,10,0.1);
+      margin-bottom: 2rem;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #3b1f0a;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid #e8d9c8;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem 1.5rem;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #6b3f1e;
+    }
+
+    input, select, textarea {
+      border: 1.5px solid #d6c4b0;
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.95rem;
+      color: #2c1810;
+      background: #fdfaf7;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #8b4513;
+      box-shadow: 0 0 0 3px rgba(139,69,19,0.15);
+    }
+
+    textarea { resize: vertical; min-height: 90px; }
+
+    .roast-group {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .roast-option { flex: 1; }
+
+    .roast-option input[type="radio"] { display: none; }
+
+    .roast-option label {
+      display: block;
+      text-align: center;
+      padding: 0.55rem 0.5rem;
+      border: 1.5px solid #d6c4b0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #6b3f1e;
+      background: #fdfaf7;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .roast-option input[type="radio"]:checked + label {
+      background: #3b1f0a;
+      color: #f5f0eb;
+      border-color: #3b1f0a;
+    }
+
+    .roast-option label:hover { border-color: #8b4513; }
+
+    .btn-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      padding: 0.65rem 1.5rem;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-primary { background: #3b1f0a; color: #f5f0eb; }
+    .btn-primary:hover { background: #5a2e10; }
+
+    .btn-secondary { background: #e8d9c8; color: #3b1f0a; }
+    .btn-secondary:hover { background: #d6c4b0; }
+
+    /* ---- List ---- */
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .list-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #3b1f0a;
+    }
+
+    .count-badge {
+      background: #3b1f0a;
+      color: #f5f0eb;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .search-bar input {
+      flex: 1;
+    }
+
+    .coffee-list { display: flex; flex-direction: column; gap: 1rem; }
+
+    .coffee-item {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 2px 8px rgba(59,31,10,0.08);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem 1rem;
+      align-items: start;
+    }
+
+    .coffee-item-main h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #3b1f0a;
+      margin-bottom: 0.4rem;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.82rem;
+      color: #8b6650;
+      margin-bottom: 0.6rem;
+    }
+
+    .meta-row span { display: flex; align-items: center; gap: 0.25rem; }
+
+    .roast-badge {
+      display: inline-block;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .roast-深煎り { background: #2c1810; color: #f5f0eb; }
+    .roast-中煎り { background: #8b4513; color: #f5f0eb; }
+    .roast-浅煎り { background: #d4a76a; color: #2c1810; }
+
+    .impression {
+      font-size: 0.9rem;
+      color: #4a2c18;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      background: none;
+      border: 1.5px solid #d6c4b0;
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+
+    .btn-icon:hover { border-color: #8b4513; background: #fdfaf7; }
+    .btn-icon.delete:hover { border-color: #c0392b; background: #fff5f5; }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #a08060;
+    }
+
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state p { font-size: 0.95rem; }
+
+    /* ---- Modal ---- */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    }
+
+    .modal h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #3b1f0a;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid #e8d9c8;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: 1; }
+      .coffee-item { grid-template-columns: 1fr; }
+      .item-actions { justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="icon">☕</span>
+  <h1>コーヒーノート</h1>
+</header>
+
+<div class="container">
+
+  <!-- 入力フォーム -->
+  <div class="card">
+    <h2>新しいコーヒーを追加</h2>
+    <form id="coffeeForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="name">コーヒー名</label>
+          <input type="text" id="name" placeholder="例: エチオピア イルガチェフェ" required>
+        </div>
+        <div class="form-group">
+          <label for="date">登録日</label>
+          <input type="date" id="date" required>
+        </div>
+        <div class="form-group">
+          <label for="origin">生産国</label>
+          <input type="text" id="origin" placeholder="例: エチオピア">
+        </div>
+        <div class="form-group">
+          <label for="price">価格</label>
+          <input type="text" id="price" placeholder="例: 1,200円 / 200g">
+        </div>
+        <div class="form-group full">
+          <label>焙煎度</label>
+          <div class="roast-group">
+            <div class="roast-option">
+              <input type="radio" name="roast" id="roast-dark" value="深煎り" checked>
+              <label for="roast-dark">深煎り</label>
+            </div>
+            <div class="roast-option">
+              <input type="radio" name="roast" id="roast-medium" value="中煎り">
+              <label for="roast-medium">中煎り</label>
+            </div>
+            <div class="roast-option">
+              <input type="radio" name="roast" id="roast-light" value="浅煎り">
+              <label for="roast-light">浅煎り</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label for="impression">感想</label>
+          <textarea id="impression" placeholder="味わい、香り、後味など自由にどうぞ…"></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" onclick="resetForm()">リセット</button>
+        <button type="submit" class="btn btn-primary">保存する</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 一覧 -->
+  <div class="list-header">
+    <h2>記録一覧 <span class="count-badge" id="countBadge">0</span></h2>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="コーヒー名・生産国で検索…" oninput="renderList()">
+  </div>
+
+  <div class="coffee-list" id="coffeeList"></div>
+</div>
+
+<!-- 編集モーダル -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h2>記録を編集</h2>
+    <form id="editForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="e-name">コーヒー名</label>
+          <input type="text" id="e-name" required>
+        </div>
+        <div class="form-group">
+          <label for="e-date">登録日</label>
+          <input type="date" id="e-date" required>
+        </div>
+        <div class="form-group">
+          <label for="e-origin">生産国</label>
+          <input type="text" id="e-origin">
+        </div>
+        <div class="form-group">
+          <label for="e-price">価格</label>
+          <input type="text" id="e-price">
+        </div>
+        <div class="form-group full">
+          <label>焙煎度</label>
+          <div class="roast-group">
+            <div class="roast-option">
+              <input type="radio" name="e-roast" id="e-roast-dark" value="深煎り">
+              <label for="e-roast-dark">深煎り</label>
+            </div>
+            <div class="roast-option">
+              <input type="radio" name="e-roast" id="e-roast-medium" value="中煎り">
+              <label for="e-roast-medium">中煎り</label>
+            </div>
+            <div class="roast-option">
+              <input type="radio" name="e-roast" id="e-roast-light" value="浅煎り">
+              <label for="e-roast-light">浅煎り</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label for="e-impression">感想</label>
+          <textarea id="e-impression"></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">キャンセル</button>
+        <button type="submit" class="btn btn-primary">更新する</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'coffeeNotes';
+  let editingId = null;
+
+  // --- Data ---
+  function load() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  }
+
+  function save(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  // --- Init ---
+  document.getElementById('date').value = today();
+
+  function today() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  // --- Form submit ---
+  document.getElementById('coffeeForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const entry = {
+      id: Date.now(),
+      name: document.getElementById('name').value.trim(),
+      date: document.getElementById('date').value,
+      origin: document.getElementById('origin').value.trim(),
+      roast: document.querySelector('input[name="roast"]:checked').value,
+      price: document.getElementById('price').value.trim(),
+      impression: document.getElementById('impression').value.trim(),
+    };
+    const data = load();
+    data.unshift(entry);
+    save(data);
+    renderList();
+    resetForm();
+  });
+
+  function resetForm() {
+    document.getElementById('coffeeForm').reset();
+    document.getElementById('date').value = today();
+    document.getElementById('roast-dark').checked = true;
+  }
+
+  // --- Render ---
+  function renderList() {
+    const data = load();
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    const filtered = query
+      ? data.filter(d =>
+          d.name.toLowerCase().includes(query) ||
+          (d.origin || '').toLowerCase().includes(query)
+        )
+      : data;
+
+    document.getElementById('countBadge').textContent = data.length;
+
+    const list = document.getElementById('coffeeList');
+
+    if (filtered.length === 0) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">☕</div>
+          <p>${query ? '該当する記録が見つかりませんでした。' : 'まだ記録がありません。最初のコーヒーを追加してみましょう！'}</p>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(d => `
+      <div class="coffee-item">
+        <div class="coffee-item-main">
+          <h3>${esc(d.name)}</h3>
+          <div class="meta-row">
+            <span>📅 ${d.date}</span>
+            ${d.origin ? `<span>🌍 ${esc(d.origin)}</span>` : ''}
+            <span><span class="roast-badge roast-${d.roast}">${d.roast}</span></span>
+            ${d.price ? `<span>💴 ${esc(d.price)}</span>` : ''}
+          </div>
+          ${d.impression ? `<div class="impression">${esc(d.impression)}</div>` : ''}
+        </div>
+        <div class="item-actions">
+          <button class="btn-icon" onclick="openEdit(${d.id})" title="編集">✏️</button>
+          <button class="btn-icon delete" onclick="deleteEntry(${d.id})" title="削除">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // --- Delete ---
+  function deleteEntry(id) {
+    if (!confirm('この記録を削除しますか？')) return;
+    const data = load().filter(d => d.id !== id);
+    save(data);
+    renderList();
+  }
+
+  // --- Edit ---
+  function openEdit(id) {
+    const data = load();
+    const entry = data.find(d => d.id === id);
+    if (!entry) return;
+    editingId = id;
+    document.getElementById('e-name').value = entry.name;
+    document.getElementById('e-date').value = entry.date;
+    document.getElementById('e-origin').value = entry.origin || '';
+    document.getElementById('e-price').value = entry.price || '';
+    document.getElementById('e-impression').value = entry.impression || '';
+    const roastMap = { '深煎り': 'e-roast-dark', '中煎り': 'e-roast-medium', '浅煎り': 'e-roast-light' };
+    document.getElementById(roastMap[entry.roast] || 'e-roast-dark').checked = true;
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('editModal').classList.remove('open');
+    editingId = null;
+  }
+
+  document.getElementById('editModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  document.getElementById('editForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const data = load();
+    const idx = data.findIndex(d => d.id === editingId);
+    if (idx === -1) return;
+    data[idx] = {
+      id: editingId,
+      name: document.getElementById('e-name').value.trim(),
+      date: document.getElementById('e-date').value,
+      origin: document.getElementById('e-origin').value.trim(),
+      roast: document.querySelector('input[name="e-roast"]:checked').value,
+      price: document.getElementById('e-price').value.trim(),
+      impression: document.getElementById('e-impression').value.trim(),
+    };
+    save(data);
+    renderList();
+    closeModal();
+  });
+
+  // --- Start ---
+  renderList();
+</script>
+</body>
+</html>
